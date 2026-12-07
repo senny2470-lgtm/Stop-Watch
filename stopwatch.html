@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자정의 스탑워치</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night-1: #0b1030;
+    --night-2: #1c2260;
+    --night-3: #3a2f6b;
+    --gold: #e8c872;
+    --gold-soft: #f6e3a8;
+    --gold-deep: #a8853a;
+    --ivory: #fbf4e4;
+    --text: #f3ecff;
+    --muted: #b7b0d6;
+    --card: rgba(20, 22, 60, 0.72);
+    --line: rgba(232, 200, 114, 0.35);
+    --gown: #cfe3fb;
+    --best: #9be7c4;
+    --worst: #ff9fb2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: "Gowun Batang", "Malgun Gothic", serif;
+    background:
+      radial-gradient(ellipse at 50% -10%, var(--night-3) 0%, transparent 60%),
+      linear-gradient(180deg, var(--night-2) 0%, var(--night-1) 70%);
+    background-color: var(--night-1);
+    background-attachment: fixed;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px 48px;
+  }
+  .wrap { width: 100%; max-width: 520px; }
+
+  header { text-align: center; margin-bottom: 18px; }
+  h1 {
+    margin: 0;
+    font-family: "Cinzel", serif;
+    font-weight: 600;
+    font-size: clamp(22px, 6vw, 30px);
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-shadow: 0 0 18px rgba(232, 200, 114, .45);
+  }
+  .sub { margin-top: 6px; color: var(--muted); font-size: 14px; letter-spacing: 1px; }
+
+  /* 장면 */
+  .scene {
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 40px rgba(0,0,0,.45), inset 0 0 0 4px rgba(232,200,114,.08);
+  }
+  .scene svg { display: block; width: 100%; height: auto; }
+  .scene.paused .story,
+  .scene.paused .story * { animation-play-state: paused !important; }
+
+  .twinkle { animation: twinkle 2.6s ease-in-out infinite; }
+  .twinkle:nth-child(2n) { animation-delay: .8s; }
+  .twinkle:nth-child(3n) { animation-delay: 1.6s; }
+  @keyframes twinkle { 0%,100% { opacity: .25 } 50% { opacity: 1 } }
+
+  /* 12초 한 편의 이야기 */
+  .story { animation-duration: 12s; animation-iteration-count: infinite; animation-timing-function: linear; }
+
+  .princess { animation-name: princess; }
+  @keyframes princess {
+    0%   { transform: translate(80px,120px); opacity: 1; }
+    48%  { transform: translate(290px,240px); opacity: 1; }
+    52%  { transform: translate(305px,250px); opacity: 1; }
+    62%  { transform: translate(332px,250px); opacity: 1; }
+    65%  { transform: translate(338px,250px); opacity: 0; }
+    100% { transform: translate(338px,250px); opacity: 0; }
+  }
+  .bob { animation: bob .35s ease-in-out infinite alternate; }
+  @keyframes bob { from { transform: translateY(0) } to { transform: translateY(-3px) } }
+
+  .prince { animation-name: prince; }
+  @keyframes prince {
+    0%, 9%  { transform: translate(78px,120px); opacity: 0; }
+    11%     { transform: translate(80px,120px); opacity: 1; }
+    58%     { transform: translate(156px,163px); opacity: 1; }
+    92%     { transform: translate(156px,163px); opacity: 1; }
+    96%, 100% { transform: translate(156px,163px); opacity: 0; }
+  }
+
+  .slipper { animation-name: slipper; }
+  @keyframes slipper {
+    0%, 20% { transform: translate(176px,160px); opacity: 0; }
+    22%     { transform: translate(176px,164px); opacity: 1; }
+    25%     { transform: translate(176px,172px); opacity: 1; }
+    92%     { transform: translate(176px,172px); opacity: 1; }
+    96%, 100% { transform: translate(176px,172px); opacity: 0; }
+  }
+  .slipper-glow { animation: twinkle 1.4s ease-in-out infinite; }
+
+  .carriage { animation-name: carriage; }
+  @keyframes carriage {
+    0%, 64% { transform: translate(345px,250px); opacity: 1; }
+    67%     { transform: translate(343px,249px); opacity: 1; }
+    86%     { transform: translate(450px,250px); opacity: 1; }
+    87%     { transform: translate(450px,250px); opacity: 0; }
+    97%     { transform: translate(345px,250px); opacity: 0; }
+    100%    { transform: translate(345px,250px); opacity: 1; }
+  }
+  .wheel { animation: spin 0.6s linear infinite; transform-box: fill-box; transform-origin: center; animation-play-state: paused; }
+  .scene.driving .wheel { animation-play-state: running; }
+  @keyframes spin { to { transform: rotate(360deg) } }
+
+  /* 시계 표시 */
+  .clock {
+    position: relative;
+    margin: 22px 0 18px;
+    padding: 26px 16px 22px;
+    text-align: center;
+    border-radius: 999px;
+    background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.08), transparent 70%), var(--card);
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 0 6px rgba(232,200,114,.12), 0 0 30px rgba(232,200,114,.25);
+  }
+  .clock::before, .clock::after {
+    content: "✦";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    font-size: 16px;
+  }
+  .clock::before { left: 20px; }
+  .clock::after { right: 20px; }
+  .time {
+    font-family: "Cinzel", serif;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(40px, 12vw, 64px);
+    color: var(--gold-soft);
+    text-shadow: 0 0 16px rgba(246,227,168,.5);
+    letter-spacing: 2px;
+  }
+  .time .ms { font-size: .6em; color: var(--gold); opacity: .85; }
+
+  .controls { display: flex; gap: 12px; }
+  button {
+    flex: 1;
+    font-family: "Gowun Batang", serif;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 15px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform .06s, box-shadow .2s, opacity .2s;
+  }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .35; cursor: default; }
+  #startBtn {
+    color: #2a1d05;
+    border: 1px solid var(--gold-soft);
+    background: linear-gradient(180deg, var(--gold-soft), var(--gold) 55%, var(--gold-deep));
+    box-shadow: 0 4px 18px rgba(232,200,114,.35);
+  }
+  #startBtn.running {
+    color: var(--ivory);
+    background: linear-gradient(180deg, #8a6fd1, #5a3fa0);
+    border-color: #b9a6ef;
+    box-shadow: 0 4px 18px rgba(138,111,209,.45);
+  }
+  #lapBtn {
+    color: var(--gold-soft);
+    background: transparent;
+    border: 1px solid var(--gold);
+  }
+  .hint { text-align: center; color: var(--muted); font-size: 13px; margin: 14px 0 18px; }
+
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 6px 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+  }
+  ol:empty { display: none; }
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 12px 22px;
+    border-top: 1px dashed rgba(232,200,114,.2);
+    font-variant-numeric: tabular-nums;
+  }
+  li:first-child { border-top: none; }
+  li .n { color: var(--gold); }
+  li .t { font-family: "Cinzel", serif; }
+  li.best .t { color: var(--best); }
+  li.worst .t { color: var(--worst); }
+  li .total { color: var(--muted); font-size: 13px; margin-left: 12px; font-family: "Cinzel", serif; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .twinkle, .bob, .slipper-glow { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>MIDNIGHT</h1>
+    <div class="sub">자정의 종이 울리기 전에</div>
+  </header>
+
+  <div class="scene paused" id="scene">
+    <svg viewBox="0 0 400 300" role="img" aria-label="자정의 궁전 계단을 달려 내려가는 공주와 뒤쫓는 왕자, 계단에 남은 유리 구두, 기다리는 호박 마차">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#121848"/>
+          <stop offset="1" stop-color="#3b2d6e"/>
+        </linearGradient>
+        <radialGradient id="moonGlow">
+          <stop offset="0" stop-color="#fff6d8" stop-opacity=".9"/>
+          <stop offset="1" stop-color="#fff6d8" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#7d7ab8"/>
+          <stop offset="1" stop-color="#3a3672"/>
+        </linearGradient>
+        <linearGradient id="pumpkin" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffd27a"/>
+          <stop offset="1" stop-color="#e0902e"/>
+        </linearGradient>
+        <radialGradient id="doorLight">
+          <stop offset="0" stop-color="#fff3c4"/>
+          <stop offset="1" stop-color="#f0b84a"/>
+        </radialGradient>
+      </defs>
+
+      <!-- 하늘 -->
+      <rect width="400" height="300" fill="url(#sky)"/>
+      <circle cx="330" cy="58" r="44" fill="url(#moonGlow)"/>
+      <circle cx="330" cy="58" r="20" fill="#fff4d2"/>
+      <g fill="#fff8e1">
+        <circle class="twinkle" cx="120" cy="30" r="1.4"/>
+        <circle class="twinkle" cx="170" cy="62" r="1"/>
+        <circle class="twinkle" cx="215" cy="22" r="1.6"/>
+        <circle class="twinkle" cx="260" cy="88" r="1.1"/>
+        <circle class="twinkle" cx="285" cy="30" r="1"/>
+        <circle class="twinkle" cx="380" cy="120" r="1.3"/>
+        <circle class="twinkle" cx="140" cy="100" r="1"/>
+        <circle class="twinkle" cx="230" cy="130" r="1.2"/>
+        <circle class="twinkle" cx="372" cy="18" r="1"/>
+      </g>
+
+      <!-- 궁전 -->
+      <g>
+        <rect x="0" y="48" width="92" height="74" fill="#2c2866"/>
+        <rect x="6" y="20" width="22" height="102" fill="#353080"/>
+        <polygon points="3,22 17,-4 31,22" fill="#5a4aa8"/>
+        <rect x="62" y="30" width="24" height="92" fill="#353080"/>
+        <polygon points="59,32 74,4 89,32" fill="#5a4aa8"/>
+        <!-- 자정을 가리키는 시계 -->
+        <circle cx="47" cy="62" r="11" fill="#fbf4e4" stroke="#e8c872" stroke-width="2"/>
+        <line x1="47" y1="62" x2="47" y2="54" stroke="#2a1d05" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="47" y1="62" x2="47" y2="56.5" stroke="#2a1d05" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- 창문 -->
+        <rect x="12" y="44" width="8" height="12" rx="4" fill="#f6d27a"/>
+        <rect x="12" y="74" width="8" height="12" rx="4" fill="#f6d27a"/>
+        <rect x="70" y="52" width="8" height="12" rx="4" fill="#f6d27a"/>
+        <!-- 열린 문 -->
+        <path d="M58 120 V100 a10 10 0 0 1 20 0 V120 Z" fill="url(#doorLight)"/>
+      </g>
+
+      <!-- 계단 -->
+      <path d="M70 120 H93 V133 H116 V146 H139 V159 H162 V172 H185 V185 H208 V198 H231 V211 H254 V224 H277 V237 H300 V250 H400 V300 H0 V120 Z" fill="url(#stone)"/>
+      <path d="M70 120 H93 V133 H116 V146 H139 V159 H162 V172 H185 V185 H208 V198 H231 V211 H254 V224 H277 V237 H300 V250 H400" fill="none" stroke="#b9b3ef" stroke-width="1.5" stroke-opacity=".7"/>
+
+      <!-- 유리 구두 -->
+      <g class="story slipper">
+        <circle class="slipper-glow" cx="0" cy="-3" r="7" fill="#cfefff" opacity=".5"/>
+        <path d="M-6 0 L5 0 Q6 -2 4 -3 L-1 -3 Q-3 -6 -5 -6 Q-7 -4 -6 0 Z" fill="#e8f7ff" stroke="#8fd3ff" stroke-width=".8"/>
+        <line x1="4" y1="0" x2="5" y2="-4" stroke="#8fd3ff" stroke-width="1"/>
+      </g>
+
+      <!-- 마차 -->
+      <g class="story carriage">
+        <!-- 말 -->
+        <g transform="translate(36,0)">
+          <ellipse cx="0" cy="-16" rx="11" ry="6" fill="#fbf4e4"/>
+          <path d="M8 -19 L13 -30 L18 -28 L14 -18 Z" fill="#fbf4e4"/>
+          <path d="M11 -30 Q8 -26 7 -20" stroke="#e8c872" stroke-width="2" fill="none"/>
+          <rect x="-8" y="-12" width="2.5" height="12" fill="#fbf4e4"/>
+          <rect x="5" y="-12" width="2.5" height="12" fill="#fbf4e4"/>
+        </g>
+        <line x1="14" y1="-14" x2="26" y2="-16" stroke="#e8c872" stroke-width="1.5"/>
+        <!-- 호박 -->
+        <ellipse cx="0" cy="-26" rx="21" ry="17" fill="url(#pumpkin)"/>
+        <path d="M-8 -42 Q-12 -26 -8 -10 M8 -42 Q12 -26 8 -10" stroke="#c97a22" stroke-width="1.2" fill="none"/>
+        <path d="M-2 -43 Q2 -50 6 -47" stroke="#6aa86a" stroke-width="2" fill="none"/>
+        <rect x="-5" y="-33" width="10" height="12" rx="5" fill="#fff3c4" stroke="#e8c872" stroke-width="1.2"/>
+        <circle class="wheel" cx="-13" cy="-6" r="6" fill="none" stroke="#e8c872" stroke-width="2" stroke-dasharray="3 2"/>
+        <circle class="wheel" cx="13" cy="-6" r="6" fill="none" stroke="#e8c872" stroke-width="2" stroke-dasharray="3 2"/>
+      </g>
+
+      <!-- 왕자 -->
+      <g class="story prince">
+        <g class="bob">
+          <rect x="-3.5" y="-12" width="3" height="12" fill="#f4f1ea"/>
+          <rect x="0.5" y="-12" width="3" height="12" fill="#f4f1ea"/>
+          <path d="M-6 -12 L-5 -26 L5 -26 L6 -12 Z" fill="#2d3e8f"/>
+          <path d="M-5 -26 L6 -14" stroke="#c94a5a" stroke-width="2"/>
+          <rect x="-6" y="-27" width="12" height="2" fill="#e8c872"/>
+          <circle cx="0" cy="-31" r="4.2" fill="#f1cfae"/>
+          <path d="M-4.4 -31 Q-4 -36.5 0 -36 Q4.5 -36.5 4.3 -31.5 Q2 -34 -4.4 -31 Z" fill="#4a2f1e"/>
+          <path d="M5 -24 L11 -27" stroke="#2d3e8f" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+      </g>
+
+      <!-- 공주 -->
+      <g class="story princess">
+        <g class="bob">
+          <path d="M-11 0 Q-9 -12 -3 -17 L3 -17 Q9 -12 11 0 Z" fill="var(--gown)" stroke="#a9c8f2" stroke-width=".8"/>
+          <path d="M-7 -3 Q0 -6 7 -3" stroke="#ffffff" stroke-opacity=".6" fill="none"/>
+          <rect x="-3" y="-23" width="6" height="7" rx="1.5" fill="#b9d6f8"/>
+          <circle cx="-6" cy="-19" r="2.2" fill="#e3efff"/>
+          <circle cx="6" cy="-19" r="2.2" fill="#e3efff"/>
+          <circle cx="0" cy="-27" r="4" fill="#f3d2b5"/>
+          <path d="M-4 -27 Q-4 -32 0 -32 Q4 -32 4 -27 Q2 -30 -4 -27 Z" fill="#f0cf7a"/>
+          <circle cx="0" cy="-32.5" r="2.6" fill="#f0cf7a"/>
+          <path d="M-2.5 -31.5 L-1 -34 L0 -32 L1 -34 L2.5 -31.5" stroke="#ffffff" stroke-width=".8" fill="none"/>
+          <circle cx="-9" cy="-6" r="1" fill="#ffffff" class="twinkle"/>
+          <circle cx="8" cy="-10" r=".9" fill="#ffffff" class="twinkle"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="clock">
+    <div class="time" id="display">00:00<span class="ms">.00</span></div>
+  </div>
+
+  <div class="controls">
+    <button id="lapBtn" disabled>랩</button>
+    <button id="startBtn">시작</button>
+  </div>
+  <div class="hint">Space: 시작/정지 · L: 랩 · R: 초기화</div>
+  <ol id="laps"></ol>
+</div>
+
+<script>
+  const display = document.getElementById('display');
+  const startBtn = document.getElementById('startBtn');
+  const lapBtn = document.getElementById('lapBtn');
+  const lapsEl = document.getElementById('laps');
+  const scene = document.getElementById('scene');
+  const storyEls = scene.querySelectorAll('.story');
+  const carriageEl = scene.querySelector('.carriage');
+
+  let running = false;
+  let startTime = 0;
+  let elapsed = 0;
+  let laps = [];
+  let rafId = null;
+
+  function now() { return running ? elapsed + performance.now() - startTime : elapsed; }
+
+  function format(ms) {
+    const cs = Math.floor(ms / 10) % 100;
+    const s = Math.floor(ms / 1000) % 60;
+    const m = Math.floor(ms / 60000) % 60;
+    const h = Math.floor(ms / 3600000);
+    const pad = n => String(n).padStart(2, '0');
+    const main = (h ? h + ':' : '') + pad(m) + ':' + pad(s);
+    return { main, cs: '.' + pad(cs), text: main + '.' + pad(cs) };
+  }
+
+  // 마차가 출발하는 구간(이야기의 64%~86%)에만 바퀴가 돌도록
+  function updateWheels() {
+    const p = (now() % 12000) / 12000;
+    scene.classList.toggle('driving', running && p > 0.64 && p < 0.86);
+  }
+
+  function render() {
+    const f = format(now());
+    display.innerHTML = f.main + '<span class="ms">' + f.cs + '</span>';
+    updateWheels();
+  }
+
+  function tick() {
+    render();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function renderLaps() {
+    const splits = laps.map((t, i) => t - (laps[i - 1] || 0));
+    const min = Math.min(...splits), max = Math.max(...splits);
+    lapsEl.innerHTML = '';
+    for (let i = splits.length - 1; i >= 0; i--) {
+      const li = document.createElement('li');
+      if (splits.length > 1 && splits[i] === min) li.className = 'best';
+      if (splits.length > 1 && splits[i] === max) li.className = 'worst';
+      li.innerHTML =
+        '<span class="n">✦ 랩 ' + (i + 1) + '</span>' +
+        '<span><span class="t">' + format(splits[i]).text + '</span>' +
+        '<span class="total">' + format(laps[i]).text + '</span></span>';
+      lapsEl.appendChild(li);
+    }
+  }
+
+  function restartStory() {
+    storyEls.forEach(el => {
+      el.style.animation = 'none';
+      void el.getBoundingClientRect();
+      el.style.animation = '';
+    });
+  }
+
+  function toggle() {
+    if (running) {
+      elapsed += performance.now() - startTime;
+      running = false;
+      cancelAnimationFrame(rafId);
+      render();
+    } else {
+      startTime = performance.now();
+      running = true;
+      tick();
+    }
+    scene.classList.toggle('paused', !running);
+    startBtn.textContent = running ? '정지' : '시작';
+    startBtn.classList.toggle('running', running);
+    lapBtn.textContent = running ? '랩' : '초기화';
+    lapBtn.disabled = !running && elapsed === 0;
+  }
+
+  function lapOrReset() {
+    if (running) {
+      laps.push(now());
+      renderLaps();
+    } else {
+      reset();
+    }
+  }
+
+  function reset() {
+    if (running) return;
+    elapsed = 0;
+    laps = [];
+    render();
+    renderLaps();
+    restartStory();
+    lapBtn.textContent = '랩';
+    lapBtn.disabled = true;
+  }
+
+  startBtn.addEventListener('click', toggle);
+  lapBtn.addEventListener('click', lapOrReset);
+
+  document.addEventListener('keydown', e => {
+    if (e.repeat) return;
+    if (e.code === 'Space') { e.preventDefault(); toggle(); }
+    else if (e.key === 'l' || e.key === 'L') { if (running) lapOrReset(); }
+    else if (e.key === 'r' || e.key === 'R') { reset(); }
+  });
+</script>
+</body>
+</html>
